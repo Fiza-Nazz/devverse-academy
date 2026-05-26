@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 
 /* ════════════════════════════════════════════════════════════
-   DEVVERSE ACADEMY — PREMIUM HERO v3
-   Split layout · 3D academy scene · Parallax · Magnetic CTAs
-   Initial-stage stats · Fully responsive
+   DEVVERSE ACADEMY — PREMIUM HERO v4
+   Split layout · Sophisticated 3D scene · Parallax · Magnetic CTAs
+   Dark glass centerpiece · Real SVG tech badges · Aurora depth
 ═══════════════════════════════════════════════════════════════ */
 
 const STATS = [
@@ -17,19 +17,94 @@ const STATS = [
 ];
 
 const TAGS = [
-  "Ms.Word", "Excel", "powerpoint", "Html", "Css", "JavaScript",
-  "TypeScript", "React.js", "Next.js", "TailwindCss", "OpenAI Agents SDK", "Python",
-  "Prompt Engineerig", "Ai", "Ai Automation", "N8N",
+  "Ms.Word", "Excel", "PowerPoint", "HTML", "CSS", "JavaScript",
+  "TypeScript", "React.js", "Next.js", "Tailwind CSS", "OpenAI Agents SDK", "Python",
+  "Prompt Engineering", "AI", "AI Automation", "N8N", "Vibe Coding",
 ];
 
+/* ════════ Premium SVG tech icons (no emojis) ════════ */
+const TechIcon = {
+  python: (
+    <svg viewBox="0 0 32 32" width="16" height="16" fill="none">
+      <defs>
+        <linearGradient id="py-a" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#5b8def" /><stop offset="1" stopColor="#306998" />
+        </linearGradient>
+        <linearGradient id="py-b" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffe873" /><stop offset="1" stopColor="#ffd43b" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#py-a)" d="M16 3c-3.5 0-3.3 1.5-3.3 1.5v1.6h3.4v.5H11.4S9 6.3 9 9.9s2.1 3.4 2.1 3.4h1.6V11.6s-.1-2.1 2-2.1h3.4s2 0 2-2V5s.3-2-4-2zm-1.9 1.1c.3 0 .6.3.6.6s-.3.6-.6.6-.6-.3-.6-.6.3-.6.6-.6z" />
+      <path fill="url(#py-b)" d="M16 29c3.5 0 3.3-1.5 3.3-1.5v-1.6h-3.4v-.5h4.7s2.4.3 2.4-3.3-2.1-3.4-2.1-3.4h-1.6v1.7s.1 2.1-2 2.1h-3.4s-2 0-2 2v3.4S11.6 29 16 29zm1.9-1.1c-.3 0-.6-.3-.6-.6s.3-.6.6-.6.6.3.6.6-.3.6-.6.6z" />
+    </svg>
+  ),
+  react: (
+    <svg viewBox="0 0 32 32" width="18" height="18" fill="none" stroke="#61dafb" strokeWidth="1.2">
+      <circle cx="16" cy="16" r="2.2" fill="#61dafb" stroke="none" />
+      <ellipse cx="16" cy="16" rx="11" ry="4.2" />
+      <ellipse cx="16" cy="16" rx="11" ry="4.2" transform="rotate(60 16 16)" />
+      <ellipse cx="16" cy="16" rx="11" ry="4.2" transform="rotate(120 16 16)" />
+    </svg>
+  ),
+  next: (
+    <svg viewBox="0 0 32 32" width="16" height="16">
+      <circle cx="16" cy="16" r="14" fill="#000" />
+      <path d="M11.5 9.5h2.2v13h-2.2zm9 0v9.8L13.8 9.5h-1.3l8.5 13h1.1V9.5z" fill="#fff" />
+    </svg>
+  ),
+  ts: (
+    <svg viewBox="0 0 32 32" width="16" height="16">
+      <rect width="32" height="32" rx="6" fill="#3178c6" />
+      <path fill="#fff" d="M18.4 16.4v1.7h2.6v7.4h2.1V18h2.6v-1.7zm-3.6.5c.6.3 1 .8 1.3 1.4l-1.6.9c-.1-.2-.3-.5-.5-.6-.2-.2-.5-.2-.8-.2s-.6.1-.8.2c-.2.2-.3.4-.3.7 0 .2.1.4.2.5.2.1.5.3 1 .5l.8.3c1 .4 1.7.8 2.2 1.3.5.5.7 1.2.7 2 0 1-.4 1.8-1.2 2.4-.8.6-1.7.9-2.7.9-1.1 0-2-.2-2.8-.7-.7-.4-1.3-1-1.7-1.7l1.7-1c.5.9 1.2 1.3 2.4 1.3.5 0 .9-.1 1.2-.3.3-.2.4-.5.4-.8s-.1-.6-.4-.8-.7-.4-1.3-.7l-.8-.3c-.9-.4-1.6-.8-2-1.3-.4-.5-.6-1.1-.6-1.8 0-1 .3-1.7 1-2.3.7-.6 1.6-.9 2.7-.9 1 0 1.8.2 2.4.6z" />
+    </svg>
+  ),
+  openai: (
+    <svg viewBox="0 0 32 32" width="16" height="16" fill="#fff">
+      <circle cx="16" cy="16" r="14" fill="#000" />
+      <path d="M22.2 14.4c.2-.6.3-1.2.3-1.9 0-1.5-.5-2.9-1.5-4-.9-1-2.2-1.7-3.6-1.9-.5-.1-1.1-.1-1.6 0-.7-.7-1.6-1.2-2.6-1.4-1-.2-2.1-.1-3 .2-1 .4-1.8 1-2.4 1.8-.6.8-1 1.8-1 2.8 0 .6.1 1.2.3 1.8-.8.6-1.4 1.4-1.7 2.3-.4.9-.5 1.9-.3 2.9.2 1 .7 1.9 1.4 2.6-.2.6-.3 1.2-.3 1.9 0 1.5.5 2.9 1.5 4 .9 1 2.2 1.7 3.6 1.9.5.1 1.1.1 1.6 0 .7.7 1.6 1.2 2.6 1.4 1 .2 2.1.1 3-.2 1-.4 1.8-1 2.4-1.8.6-.8 1-1.8 1-2.8 0-.6-.1-1.2-.3-1.8.8-.6 1.4-1.4 1.7-2.3.4-.9.5-1.9.3-2.9-.2-1-.7-1.9-1.4-2.6zM16 23.8c-.9 0-1.7-.3-2.4-.8l3-1.8c.2-.1.3-.3.3-.5v-4.6l1.5.9v3.7c0 1.7-1.4 3.1-3.1 3.1zm-5.7-2.4c-.5-.8-.6-1.7-.4-2.6l.4.2 3 1.7c.2.1.4.1.5 0l3.6-2.1v1.7l-3 1.7c-.4.2-.9.3-1.4.3-1.1.1-2.2-.4-2.8-1.3zm-1-7.6c.5-.8 1.2-1.4 2.1-1.7v3.7c0 .2.1.4.3.5l3.6 2.1-1.5.9-3-1.7c-.7-.4-1.2-1-1.5-1.7-.3-.7-.3-1.5 0-2.1zm9.9 2.3l-3.6-2.1 1.5-.9 3 1.7c.5.3 1 .8 1.3 1.4.3.6.4 1.3.3 1.9-.1.7-.4 1.3-.8 1.8-.4.5-1 .9-1.7 1.1v-3.7c0-.2-.2-.4-.4-.5l.4-.7zm1.5-2.3l-.4-.3-3-1.7c-.2-.1-.4-.1-.5 0l-3.6 2.1V12l3-1.7c.5-.3 1-.4 1.6-.4.6 0 1.2.2 1.7.5.5.3.9.7 1.2 1.2.3.5.4 1.1.3 1.7-.1.2-.1.4-.3.5zm-7.7 3.2l-1.5-.9v-3.7c0-.6.2-1.2.5-1.7s.8-.9 1.3-1.1c.6-.2 1.2-.3 1.8-.2.6.1 1.2.4 1.6.8l-.4.2-3 1.7c-.2.1-.3.3-.3.5l-.1 4.4zm.8-1.7l1.6-.9 1.6.9v1.8l-1.6.9-1.6-.9z" />
+    </svg>
+  ),
+  cursor: (
+    <svg viewBox="0 0 32 32" width="16" height="16">
+      <defs>
+        <linearGradient id="cu-g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#67e8f9" /><stop offset="1" stopColor="#a78bfa" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#cu-g)" d="M16 4 27 10v12L16 28 5 22V10z" />
+      <path fill="#0b1220" opacity=".25" d="M16 16 5 10l11 6v12l11-6V10z" />
+      <path fill="#fff" opacity=".6" d="M16 4v12l11 6V10z" />
+    </svg>
+  ),
+  tailwind: (
+    <svg viewBox="0 0 32 32" width="18" height="14" fill="none">
+      <path fill="#38bdf8" d="M11.5 8c-3 0-4.9 1.5-5.5 4.5 1-1.5 2.1-2 3.5-1.7.8.2 1.4.8 2 1.5 1 1 2.1 2.2 4.5 2.2 3 0 4.9-1.5 5.5-4.5-1 1.5-2.1 2-3.5 1.7-.8-.2-1.4-.8-2-1.5-1-1-2.1-2.2-4.5-2.2zm-5.5 8c-3 0-4.9 1.5-5.5 4.5C1.5 19 2.6 18.5 4 18.8c.8.2 1.4.8 2 1.5 1 1 2.1 2.2 4.5 2.2 3 0 4.9-1.5 5.5-4.5-1 1.5-2.1 2-3.5 1.7-.8-.2-1.4-.8-2-1.5-1-1-2.1-2.2-4.5-2.2z" transform="translate(5 0)" />
+    </svg>
+  ),
+  n8n: (
+    <svg viewBox="0 0 32 32" width="16" height="16">
+      <circle cx="16" cy="16" r="14" fill="#ea4b71" />
+      <circle cx="11" cy="11" r="2.4" fill="#fff" />
+      <circle cx="21" cy="11" r="2.4" fill="#fff" />
+      <circle cx="11" cy="21" r="2.4" fill="#fff" />
+      <circle cx="21" cy="21" r="2.4" fill="#fff" />
+      <path stroke="#fff" strokeWidth="1.4" d="M11 11 21 21M21 11 11 21" />
+    </svg>
+  ),
+} as const;
+
+type BadgeKey = keyof typeof TechIcon;
+
 /* 3D floating course badges around centerpiece */
-const FLOAT_BADGES = [
-  { label: "Python",       icon: "🐍", x: -160, y: -80,  z: 40,  rot: -12, color: "#a78bfa", delay: 0.3 },
-  { label: "React",        icon: "⚛",  x:  170, y: -110, z: 60,  rot:  10, color: "#3b82f6", delay: 0.5 },
-  { label: "OpenAI",       icon: "✦",  x: -190, y:  90,  z: 30,  rot:   8, color: "#6366f1", delay: 0.7 },
-  { label: "Web Dev",      icon: "</>",x:  180, y:  100, z: 50,  rot: -8,  color: "#0ea5e9", delay: 0.9 },
-  { label: "Prompt Eng.",  icon: "✨", x:   30, y: -180, z: 20,  rot:  4,  color: "#ec4899", delay: 1.1 },
-  
+const FLOAT_BADGES: { label: string; icon: BadgeKey; x: number; y: number; z: number; rot: number; tint: string; delay: number }[] = [
+  { label: "Python",     icon: "python",   x: -210, y:  -70, z: 60, rot: -10, tint: "#5b8def", delay: 0.3 },
+  { label: "React",      icon: "react",    x:  205, y: -115, z: 70, rot:  10, tint: "#61dafb", delay: 0.5 },
+  { label: "Next.js",    icon: "next",     x: -195, y:  130, z: 50, rot:   6, tint: "#94a3b8", delay: 0.7 },
+  { label: "TypeScript", icon: "ts",       x:  210, y:  120, z: 65, rot:  -7, tint: "#3178c6", delay: 0.9 },
+  { label: "OpenAI",     icon: "openai",   x:    0, y: -210, z: 80, rot:   3, tint: "#a78bfa", delay: 1.1 },
+  { label: "Cursor AI",  icon: "cursor",   x:   25, y:  215, z: 70, rot:  -3, tint: "#67e8f9", delay: 1.3 },
+  { label: "Tailwind",   icon: "tailwind", x: -270, y:   40, z: 30, rot:  -5, tint: "#38bdf8", delay: 1.5 },
+  { label: "n8n",        icon: "n8n",      x:  270, y:    0, z: 45, rot:   8, tint: "#ea4b71", delay: 1.7 },
 ];
 
 function useCountUp(target: number, duration = 1700, delay = 800) {
@@ -542,178 +617,402 @@ export default function Hero() {
           transition: transform 0.5s var(--ease);
         }
 
-        /* Ambient glow behind scene */
-        .hr-scene-glow {
+        /* Ambient multi-layer glow */
+        .hr-scene-glow,
+        .hr-scene-glow-2 {
           position: absolute;
-          inset: 12% 12%;
-          background: var(--grad-brand);
-          filter: blur(60px);
-          opacity: 0.30;
+          inset: 8%;
           border-radius: 50%;
-          animation: hrSceneGlow 6s ease-in-out infinite alternate;
+          filter: blur(70px);
           z-index: 0;
+          pointer-events: none;
         }
-        @keyframes hrSceneGlow {
-          from { opacity: 0.25; transform: scale(1); }
-          to   { opacity: 0.42; transform: scale(1.08); }
+        .hr-scene-glow {
+          background: radial-gradient(circle at 30% 30%, rgba(93,76,242,0.50) 0%, transparent 60%);
+          animation: hrSceneGlow 7s ease-in-out infinite alternate;
         }
+        .hr-scene-glow-2 {
+          inset: 20%;
+          background: radial-gradient(circle at 70% 70%, rgba(236,72,153,0.32) 0%, transparent 60%);
+          animation: hrSceneGlow2 9s ease-in-out infinite alternate;
+        }
+        @keyframes hrSceneGlow  { from { opacity: 0.4; transform: scale(1); } to { opacity: 0.7; transform: scale(1.1); } }
+        @keyframes hrSceneGlow2 { from { opacity: 0.3; transform: scale(1); } to { opacity: 0.55; transform: scale(1.12); } }
 
-        /* Concentric rings */
+        /* Concentric rings — premium gradient borders */
         .hr-ring {
           position: absolute;
           left: 50%; top: 50%;
-          border: 1.5px dashed rgba(99,102,241,0.22);
           border-radius: 50%;
-          transform: translate(-50%, -50%) translateZ(-20px);
-          animation: hrSpin 40s linear infinite;
+          transform: translate(-50%, -50%) translateZ(-30px);
+          animation: hrSpin 60s linear infinite;
         }
-        .hr-ring-1 { width: 78%; height: 78%; }
+        .hr-ring::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: 50%;
+          padding: 1px;
+          background: conic-gradient(
+            from 0deg,
+            rgba(99,102,241,0.0) 0deg,
+            rgba(99,102,241,0.55) 60deg,
+            rgba(236,72,153,0.40) 180deg,
+            rgba(99,102,241,0.0) 360deg
+          );
+          -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+                  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          -webkit-mask-composite: xor;
+                  mask-composite: exclude;
+        }
+        .hr-ring-1 { width: 70%; height: 70%; }
         .hr-ring-2 {
-          width: 95%; height: 95%;
-          border-color: rgba(236,72,153,0.18);
+          width: 88%; height: 88%;
           animation-direction: reverse;
-          animation-duration: 50s;
+          animation-duration: 80s;
         }
-        @keyframes hrSpin { to { transform: translate(-50%, -50%) translateZ(-20px) rotate(360deg); } }
+        .hr-ring-3 {
+          width: 102%; height: 102%;
+          animation-duration: 120s;
+        }
+        .hr-ring-3::before {
+          background: conic-gradient(
+            from 90deg,
+            rgba(255,255,255,0.0) 0deg,
+            rgba(16,185,129,0.32) 90deg,
+            rgba(245,158,11,0.22) 270deg,
+            rgba(255,255,255,0.0) 360deg
+          );
+        }
+        @keyframes hrSpin { to { transform: translate(-50%, -50%) translateZ(-30px) rotate(360deg); } }
 
-        /* Particles (decorative dots on rings) */
+        /* Ring orbiting dots — gradient orb with glow */
         .hr-particle {
           position: absolute;
-          width: 8px; height: 8px;
+          width: 14px; height: 14px;
           border-radius: 50%;
-          background: var(--brand);
-          box-shadow: 0 0 12px var(--brand-glow);
+          background: radial-gradient(circle at 30% 30%, #ffffff 0%, var(--brand) 55%, rgba(99,102,241,0.0) 100%);
+          box-shadow:
+            0 0 0 2px rgba(255,255,255,0.4) inset,
+            0 0 16px rgba(99,102,241,0.65),
+            0 0 28px rgba(99,102,241,0.35);
           transform: translateZ(20px);
         }
+        .hr-particle::after {
+          content: '';
+          position: absolute;
+          left: 50%; top: 50%;
+          width: 22px; height: 22px;
+          border-radius: 50%;
+          background: rgba(99,102,241,0.18);
+          transform: translate(-50%, -50%);
+          filter: blur(4px);
+          z-index: -1;
+        }
 
-        /* Central card with logo */
+        /* ════════ CENTRAL CARD — dark sophisticated glass ════════ */
         .hr-center {
           position: absolute;
           left: 50%; top: 50%;
-          width: 56%;
-          aspect-ratio: 1 / 1;
-          transform: translate(-50%, -50%) translateZ(60px);
-          background: rgba(255,255,255,0.88);
-          backdrop-filter: blur(24px) saturate(180%);
-          -webkit-backdrop-filter: blur(24px) saturate(180%);
-          border: 1.5px solid rgba(255,255,255,0.85);
-          border-radius: 32px;
+          width: 60%;
+          aspect-ratio: 0.92 / 1;
+          transform: translate(-50%, -50%) translateZ(70px);
+          background:
+            linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%),
+            linear-gradient(145deg, #0c0f1c 0%, #131730 55%, #0c0f1c 100%);
+          border: 1px solid rgba(255,255,255,0.08);
+          border-radius: 26px;
           box-shadow:
-            0 1px 0 rgba(255,255,255,0.8) inset,
-            0 30px 80px rgba(8,9,12,0.15),
-            0 12px 32px rgba(37,99,235,0.18);
+            0 1px 0 rgba(255,255,255,0.18) inset,
+            0 0 0 1px rgba(99,102,241,0.10) inset,
+            0 40px 100px rgba(8,9,18,0.55),
+            0 18px 48px rgba(93,76,242,0.30),
+            0 6px 20px rgba(8,9,18,0.30);
+          padding: 22px 22px 18px;
           display: flex;
           flex-direction: column;
-          align-items: center;
-          justify-content: center;
           gap: 14px;
-          padding: 16px;
-          animation: hrCenterBob 6s ease-in-out infinite;
+          overflow: hidden;
+          animation: hrCenterBob 7s ease-in-out infinite;
         }
         @keyframes hrCenterBob {
-          0%, 100% { transform: translate(-50%, -50%) translateZ(60px) translateY(0px); }
-          50%       { transform: translate(-50%, -50%) translateZ(60px) translateY(-8px); }
+          0%, 100% { transform: translate(-50%, -50%) translateZ(70px) translateY(0px); }
+          50%       { transform: translate(-50%, -50%) translateZ(70px) translateY(-10px); }
         }
 
+        /* Top gradient hairline */
         .hr-center::before {
           content: '';
           position: absolute;
-          top: 0; left: 0; right: 0;
-          height: 3px;
-          background: var(--grad-brand);
-          border-radius: 32px 32px 0 0;
+          top: 0; left: 12%; right: 12%;
+          height: 1.5px;
+          background: linear-gradient(90deg, transparent, #a78bfa 30%, #67e8f9 70%, transparent);
+          opacity: 0.85;
+          filter: blur(0.2px);
         }
+
+        /* Inner aurora wash + holographic shimmer */
         .hr-center::after {
           content: '';
           position: absolute;
           inset: 0;
-          background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.7) 0%, transparent 55%);
+          background:
+            radial-gradient(ellipse 80% 40% at 50% 0%, rgba(93,76,242,0.28) 0%, transparent 70%),
+            radial-gradient(ellipse 50% 30% at 100% 100%, rgba(236,72,153,0.18) 0%, transparent 70%);
           pointer-events: none;
-          border-radius: 32px;
+          border-radius: 26px;
+        }
+        .hr-center-shimmer {
+          position: absolute;
+          top: 0; left: -40%;
+          width: 40%; height: 100%;
+          background: linear-gradient(120deg, transparent, rgba(255,255,255,0.08), transparent);
+          transform: skewX(-12deg);
+          animation: hrShimmer 6s ease-in-out infinite;
+          pointer-events: none;
+          z-index: 2;
+        }
+        @keyframes hrShimmer {
+          0%, 30% { left: -40%; }
+          70%, 100% { left: 130%; }
         }
 
-        .hr-center-logo {
-          width: 42%;
-          aspect-ratio: 1 / 1;
+        /* Top bar — Live indicator + ref id */
+        .hr-center-topbar {
           position: relative;
-          z-index: 1;
           display: flex;
+          justify-content: space-between;
           align-items: center;
-          justify-content: center;
+          z-index: 3;
         }
+        .hr-center-live {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          font-family: var(--font-mono);
+          font-size: 9.5px;
+          font-weight: 700;
+          letter-spacing: 0.18em;
+          color: rgba(255,255,255,0.85);
+          text-transform: uppercase;
+        }
+        .hr-center-live-dot {
+          width: 7px; height: 7px;
+          border-radius: 50%;
+          background: #10b981;
+          box-shadow: 0 0 0 3px rgba(16,185,129,0.18), 0 0 10px rgba(16,185,129,0.65);
+          animation: hrPipPulse 2s ease-in-out infinite;
+        }
+        .hr-center-ref {
+          font-family: var(--font-mono);
+          font-size: 9px;
+          font-weight: 600;
+          letter-spacing: 0.10em;
+          color: rgba(255,255,255,0.42);
+          padding: 4px 8px;
+          background: rgba(255,255,255,0.04);
+          border: 1px solid rgba(255,255,255,0.06);
+          border-radius: 6px;
+        }
+
+        /* Logo block */
+        .hr-center-logo {
+          position: relative;
+          width: 56px; height: 56px;
+          align-self: center;
+          z-index: 3;
+          margin-top: 6px;
+          padding: 7px;
+          background:
+            linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02));
+          border: 1px solid rgba(255,255,255,0.10);
+          border-radius: 14px;
+          box-shadow:
+            0 1px 0 rgba(255,255,255,0.15) inset,
+            0 8px 24px rgba(93,76,242,0.45);
+        }
+        .hr-center-logo::before {
+          content: '';
+          position: absolute;
+          inset: -1px;
+          padding: 1px;
+          border-radius: 15px;
+          background: linear-gradient(135deg, rgba(167,139,250,0.6), rgba(103,232,249,0.4), transparent);
+          -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+                  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          -webkit-mask-composite: xor;
+                  mask-composite: exclude;
+          pointer-events: none;
+        }
+        .hr-center-logo > * { border-radius: 8px; overflow: hidden; }
+
+        /* Brand name */
         .hr-center-name {
+          text-align: center;
           font-family: var(--font-sans);
-          font-size: clamp(18px, 2vw, 24px);
+          font-size: clamp(18px, 2.2vw, 24px);
           font-weight: 800;
-          color: var(--ink);
+          color: #fff;
           letter-spacing: -0.025em;
           line-height: 1;
           position: relative;
-          z-index: 1;
+          z-index: 3;
         }
         .hr-center-name em {
           font-family: var(--font-serif);
           font-style: italic;
           font-weight: 400;
-          background: var(--grad-brand);
+          background: linear-gradient(90deg, #a78bfa 0%, #f9a8d4 100%);
           -webkit-background-clip: text;
           background-clip: text;
           color: transparent;
           -webkit-text-fill-color: transparent;
         }
-        .hr-center-loc {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 4px 12px;
-          background: var(--brand-soft);
-          border: 1px solid var(--brand-line);
-          border-radius: 999px;
-          font-family: var(--font-mono);
-          font-size: 9.5px;
+        .hr-center-tag {
+          text-align: center;
+          font-size: 10px;
           font-weight: 600;
-          color: var(--brand);
-          letter-spacing: 0.12em;
+          color: rgba(255,255,255,0.42);
+          letter-spacing: 0.18em;
           text-transform: uppercase;
+          margin-top: 2px;
           position: relative;
-          z-index: 1;
-        }
-        .hr-center-loc-dot {
-          width: 5px; height: 5px;
-          border-radius: 50%;
-          background: var(--brand);
+          z-index: 3;
         }
 
-        /* Floating 3D badges around centerpiece */
+        /* Stats row inside card */
+        .hr-center-stats {
+          position: relative;
+          z-index: 3;
+          display: grid;
+          grid-template-columns: 1fr 1fr 1fr;
+          gap: 1px;
+          margin-top: auto;
+          background: rgba(255,255,255,0.06);
+          border: 1px solid rgba(255,255,255,0.06);
+          border-radius: 12px;
+          overflow: hidden;
+        }
+        .hr-center-stat {
+          padding: 10px 6px;
+          background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.0));
+          text-align: center;
+        }
+        .hr-center-stat-val {
+          font-family: var(--font-serif);
+          font-size: 15px;
+          font-weight: 400;
+          background: linear-gradient(90deg, #a78bfa, #f9a8d4);
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          -webkit-text-fill-color: transparent;
+          line-height: 1;
+          letter-spacing: -0.01em;
+        }
+        .hr-center-stat-key {
+          display: block;
+          margin-top: 3px;
+          font-family: var(--font-mono);
+          font-size: 8px;
+          font-weight: 600;
+          color: rgba(255,255,255,0.40);
+          letter-spacing: 0.10em;
+          text-transform: uppercase;
+        }
+
+        /* Bottom enrol bar */
+        .hr-center-enrol {
+          position: relative;
+          z-index: 3;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          padding: 8px 12px;
+          background: linear-gradient(90deg, rgba(167,139,250,0.18), rgba(103,232,249,0.12));
+          border: 1px solid rgba(167,139,250,0.30);
+          border-radius: 10px;
+        }
+        .hr-center-enrol-label {
+          font-family: var(--font-mono);
+          font-size: 9px;
+          font-weight: 700;
+          letter-spacing: 0.18em;
+          color: rgba(255,255,255,0.92);
+          text-transform: uppercase;
+        }
+        .hr-center-enrol-arrow {
+          font-size: 13px;
+          color: rgba(255,255,255,0.85);
+        }
+
+        @media (max-width: 600px) {
+          .hr-center { width: 68%; padding: 18px 16px 14px; }
+          .hr-center-logo { width: 46px; height: 46px; }
+          .hr-center-name { font-size: 18px; }
+        }
+
+        /* ════════ FLOATING TECH BADGES — refined premium ════════ */
         .hr-float-badge {
           position: absolute;
           left: 50%; top: 50%;
           display: inline-flex;
           align-items: center;
-          gap: 7px;
-          padding: 10px 16px;
-          background: rgba(255,255,255,0.95);
-          backdrop-filter: blur(16px) saturate(180%);
-          -webkit-backdrop-filter: blur(16px) saturate(180%);
-          border: 1.5px solid rgba(255,255,255,0.95);
+          gap: 8px;
+          padding: 9px 14px 9px 10px;
+          background:
+            linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(252,253,255,0.92) 100%);
+          backdrop-filter: blur(20px) saturate(180%);
+          -webkit-backdrop-filter: blur(20px) saturate(180%);
+          border: 1px solid rgba(255,255,255,0.85);
           border-radius: 999px;
-          font-size: 12.5px;
+          font-size: 12px;
           font-weight: 700;
           color: var(--ink);
           letter-spacing: -0.01em;
           box-shadow:
-            0 10px 28px rgba(8,9,12,0.10),
-            0 4px 12px rgba(8,9,12,0.05);
+            0 1px 0 rgba(255,255,255,0.9) inset,
+            0 14px 32px rgba(8,9,18,0.16),
+            0 6px 14px rgba(8,9,18,0.08);
           white-space: nowrap;
           will-change: transform;
           opacity: 0;
+          transition: box-shadow 0.3s var(--ease);
+        }
+        .hr-float-badge::before {
+          content: '';
+          position: absolute;
+          top: 0; left: 12%; right: 12%;
+          height: 1px;
+          background: linear-gradient(90deg, transparent, var(--badge-tint, #6366f1), transparent);
+          opacity: 0.5;
+          border-radius: 999px;
+        }
+        .hr-float-badge:hover {
+          box-shadow:
+            0 1px 0 rgba(255,255,255,0.9) inset,
+            0 20px 40px rgba(8,9,18,0.20),
+            0 0 0 1px var(--badge-tint, #6366f1);
         }
         .hr-float-badge-icon {
-          font-size: 14px;
-          line-height: 1;
+          width: 22px; height: 22px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          background: linear-gradient(135deg, #fff, #f5f6fb);
+          border: 1px solid rgba(8,9,18,0.05);
+          border-radius: 7px;
+          box-shadow:
+            0 1px 0 rgba(255,255,255,0.9) inset,
+            0 2px 6px rgba(8,9,18,0.06);
+          flex-shrink: 0;
         }
+        .hr-float-badge-icon svg { display: block; }
         @media (max-width: 600px) {
-          .hr-float-badge { padding: 7px 12px; font-size: 11px; }
+          .hr-float-badge { padding: 7px 12px 7px 8px; font-size: 10.5px; gap: 6px; }
+          .hr-float-badge-icon { width: 18px; height: 18px; }
+          .hr-float-badge-icon svg { transform: scale(0.78); }
         }
 
         /* Stats glass bar */
@@ -943,20 +1242,25 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* RIGHT — 3D ACADEMY SCENE */}
+        {/* RIGHT — PREMIUM 3D ACADEMY SCENE */}
         <div className="hr-scene" aria-hidden="true">
           <div className="hr-scene-inner" ref={sceneRef}>
+            {/* Ambient depth glows */}
             <div className="hr-scene-glow" />
+            <div className="hr-scene-glow-2" />
+
+            {/* Concentric rings with gradient borders */}
             <div className="hr-ring hr-ring-1" />
             <div className="hr-ring hr-ring-2" />
+            <div className="hr-ring hr-ring-3" />
 
-            {/* Ring particles */}
-            <div className="hr-particle" style={{ left: "85%", top: "50%" }} />
-            <div className="hr-particle" style={{ left: "15%", top: "50%", background: "#ec4899", boxShadow: "0 0 12px rgba(236,72,153,0.6)" }} />
-            <div className="hr-particle" style={{ left: "50%", top: "5%",  background: "#10b981", boxShadow: "0 0 12px rgba(16,185,129,0.6)" }} />
-            <div className="hr-particle" style={{ left: "50%", top: "95%", background: "#f59e0b", boxShadow: "0 0 12px rgba(245,158,11,0.6)" }} />
+            {/* Orbiting gradient particles */}
+            <div className="hr-particle" style={{ left: "92%", top: "44%" }} />
+            <div className="hr-particle" style={{ left: "8%",  top: "56%" }} />
+            <div className="hr-particle" style={{ left: "50%", top: "2%"  }} />
+            <div className="hr-particle" style={{ left: "50%", top: "98%" }} />
 
-            {/* Floating badges around centerpiece */}
+            {/* Floating tech badges */}
             {FLOAT_BADGES.map((b) => (
               <div
                 key={b.label}
@@ -966,32 +1270,60 @@ export default function Hero() {
                   ["--by" as string]: `${b.y}px`,
                   ["--bz" as string]: `${b.z}px`,
                   ["--br" as string]: `${b.rot}deg`,
-                  animation: `hrFloatIn 0.8s var(--ease-out) forwards ${b.delay}s, hrFloatBob ${5 + (b.delay)}s ease-in-out infinite ${b.delay + 0.6}s`,
-                  color: b.color,
+                  ["--badge-tint" as string]: b.tint,
+                  animation: `hrFloatIn 0.9s var(--ease-out) forwards ${b.delay}s, hrFloatBob ${5 + b.delay}s ease-in-out infinite ${b.delay + 0.6}s`,
                 }}
               >
-                <span className="hr-float-badge-icon">{b.icon}</span>
+                <span className="hr-float-badge-icon">{TechIcon[b.icon] as ReactNode}</span>
                 {b.label}
               </div>
             ))}
 
-            {/* Central card — logo + name */}
+            {/* ── CENTRAL CARD — dark sophisticated glass ── */}
             <div className="hr-center">
+              <div className="hr-center-shimmer" />
+
+              <div className="hr-center-topbar">
+                <span className="hr-center-live">
+                  <span className="hr-center-live-dot" />
+                  Live · Karachi
+                </span>
+                <span className="hr-center-ref">BATCH 01</span>
+              </div>
+
               <div className="hr-center-logo">
                 <Image
                   src="/logo.png"
-                  alt="DevVerse Academy Logo"
+                  alt="DevVerse Academy"
                   fill
                   style={{ objectFit: "contain" }}
                   priority
                 />
               </div>
+
               <div className="hr-center-name">
-                Dev<em>Verse</em>
+                Dev<em>Verse</em> Academy
               </div>
-              <div className="hr-center-loc">
-                <span className="hr-center-loc-dot" />
-                Karachi · PK
+              <div className="hr-center-tag">Next-Gen IT Education</div>
+
+              <div className="hr-center-stats">
+                <div className="hr-center-stat">
+                  <span className="hr-center-stat-val">6</span>
+                  <span className="hr-center-stat-key">Tracks</span>
+                </div>
+                <div className="hr-center-stat">
+                  <span className="hr-center-stat-val">100%</span>
+                  <span className="hr-center-stat-key">Live</span>
+                </div>
+                <div className="hr-center-stat">
+                  <span className="hr-center-stat-val">1:1</span>
+                  <span className="hr-center-stat-key">Mentor</span>
+                </div>
+              </div>
+
+              <div className="hr-center-enrol">
+                <span className="hr-center-enrol-label">Enrolment Open</span>
+                <span className="hr-center-enrol-arrow">→</span>
               </div>
             </div>
           </div>
